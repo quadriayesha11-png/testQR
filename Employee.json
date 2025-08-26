@@ -1,0 +1,38 @@
+[
+  {
+    "id": "1001",
+    "nameAr": "Tima",
+    "nameEn": "Teemas",
+    "orgEn": "Sharjah Archives",
+    "titleAr": "نائب",
+    "titleEn": " Manager ",
+    "phoneOffice": "+971  9953",
+    "phoneMobile": "+97166",
+    "email": "n.deemas@sa.gov.ae",
+    "website": "https://www.sa.gov.ae",
+    "addressAr": "بدلية برج الهلال، المجاز 3 - المجاز،\nالشارقة،\nالإمارات العربية المتحدة",
+    "mapLink": "https://maps.google.com/?q=Sharjah+Archives",
+    "mapEmbedUrl": "",
+    "logoUrl": "logo.png",
+    "legendAr": "حكومة الشارقة<br/>دار الوثائق",
+    "legendEn": "<strong>Government of Sharjah</strong><br/>Sharjah Archives"
+  },
+  {
+    "id": "1002",
+    "nameAr": "عائشة ",
+    "nameEn": "Aisha Abdullah Ahmed",
+    "orgEn": "Sharjah Archives",
+    "titleAr": "ضابط وثائق",
+    "titleEn": " Officer",
+    "phoneOffice": "+971  9266",
+    "phoneMobile": "",
+    "email": "a.ss@sa.gov.ae",
+    "website": "https://www.sa.gov.ae",
+    "addressAr": "بدلية برج الهلال، المجاز 3 - المجاز،\nالشارقة،\nالإمارات العربية المتحدة",
+    "mapLink": "https://maps.google.com/?q=Sharjah+Archives",
+    "mapEmbedUrl": "",
+    "logoUrl": "logo.png",
+    "legendAr": "حكومة الشارقة<br/>دار الوثائق",
+    "legendEn": "<strong>Government of Sharjah</strong><br/>Sharjah Archives"
+  }
+]

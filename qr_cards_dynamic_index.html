@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Digital Business Card</title>
+  <style>
+    :root{
+      --bg:#f7f7f8;--panel:#ffffff;--ink:#1f2937;--muted:#6b7280;--brand:#0f62fe;--border:#e5e7eb;--cta:#f3f4f6;--cta-hover:#eef2ff
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,'Dubai','Cairo',sans-serif;line-height:1.45}
+    .wrap{max-width:1100px;margin:0 auto;padding:24px}
+    .topbar{background:linear-gradient(#d9d9dd,#c9c9ce);color:#222;text-align:center;padding:10px 14px;border-radius:10px;font-weight:600;letter-spacing:.2px;margin-bottom:18px}
+    .card{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:28px;align-items:start;box-shadow:0 8px 24px rgba(0,0,0,.06)}
+    @media (max-width:900px){.card{grid-template-columns:1fr}}
+    .brand{display:flex;align-items:flex-start;gap:24px}
+    .brand img{width:220px;max-width:40vw;height:auto;object-fit:contain}
+    .brand-legend{border-right:3px solid var(--border);padding-right:18px}
+    .brand-legend .ar{font-size:26px;font-weight:700;margin-bottom:8px}
+    .brand-legend .en{font-size:18px;letter-spacing:.2px}
+    .content h1{margin:.2rem 0 .6rem;font-size:28px}
+    .subtitle{color:var(--muted);margin-top:-4px}
+    .address{margin:16px 0 10px;color:var(--ink)}
+    .site a{color:var(--brand);text-decoration:none;font-weight:600}
+    .site a:hover{text-decoration:underline}
+    .actions{margin-top:20px;display:grid;gap:10px}
+    .action{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border:1px solid var(--border);border-radius:10px;text-decoration:none;color:var(--ink);background:var(--cta)}
+    .action:hover{background:var(--cta-hover)}
+    .left{display:flex;align-items:center;gap:12px}
+    .chev{width:16px;height:16px;opacity:.5}
+    .muted{color:var(--muted)}
+    .map-embed{margin-top:14px;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+    .hidden{display:none}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="topbar" class="topbar">&nbsp;</div>
+
+    <div class="card">
+      <!-- LEFT: logo + bilingual legend -->
+      <div class="brand">
+        <img id="logo" src="logo.png" alt="Logo" />
+        <div class="brand-legend">
+          <div class="ar" id="legendAr">حكومة الشارقة<br/>دار الوثائق</div>
+          <div class="en" id="legendEn"><strong>Government of Sharjah</strong><br/>Sharjah Archives</div>
+        </div>
+      </div>
+
+      <!-- RIGHT: content -->
+      <section class="content">
+        <h1 id="orgEn">Sharjah Archives</h1>
+        <div class="subtitle" id="jobTitle">&nbsp;</div>
+
+        <div class="address" id="addrAr"></div>
+
+        <p class="site" id="siteLine"></p>
+
+        <div class="actions" id="actions"></div>
+
+        <!-- Optional embedded map (auto shown if mapEmbedUrl exists) -->
+        <div id="map" class="map-embed hidden">
+          <iframe id="mapFrame" width="100%" height="260" style="border:0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+        </div>
+      </section>
+    </div>
+  </div>
+
+<script>
+(function(){
+  const qs = new URLSearchParams(location.search);
+  const id = qs.get('id');
+  const EMPLOYEES_URL = 'employees.json?v=' + Date.now(); // cache-bust
+
+  const el = (sel)=>document.querySelector(sel);
+  const topbar = el('#topbar');
+  const orgEn = el('#orgEn');
+  const jobTitle = el('#jobTitle');
+  const addrAr = el('#addrAr');
+  const siteLine = el('#siteLine');
+  const actions = el('#actions');
+  const logo = el('#logo');
+  const legendAr = el('#legendAr');
+  const legendEn = el('#legendEn');
+  const mapWrap = el('#map');
+  const mapFrame = el('#mapFrame');
+
+  function icon(path){
+    return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="${path}" fill="currentColor"/></svg>`
+  }
+  const ic = {
+    phone: 'M22 16.92v3a2 2 0 0 1-2.18 2 19.86 19.86 0 0 1-8.63-3.07A19.5 19.5 0 0 1 3.16 9.81 19.86 19.86 0 0 1 .09 1.18 2 2 0 0 1 2.06-.99h3a2 2 0 0 1 2 1.72c.13 1.01.36 1.99.68 2.93a2 2 0 0 1-.45 2.11L6.09 7.91a16 16 0 0 0 6 6l1.14-1.14a2 2 0 0 1 2.11-.45c.94.32 1.92.55 2.93.68A2 2 0 0 1 22 16.92z',
+    mail: 'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 0l8 7 8-7',
+    map:  'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z',
+    chev: 'M9 18l6-6-6-6'
+  };
+
+  function action(href, html){
+    return `<a class="action" href="${href}" target="${href.startsWith('http')?'_blank':'_self'}" rel="noopener">
+      <div class="left">${html}</div>
+      <svg class="chev" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="${ic.chev}" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    </a>`
+  }
+
+  function hydrate(emp){
+    // Top bar name (prefer Arabic else English)
+    topbar.textContent = emp.nameAr || emp.nameEn || '';
+    orgEn.textContent = emp.orgEn || 'Sharjah Archives';
+    jobTitle.textContent = emp.titleAr || emp.titleEn || '';
+    addrAr.innerHTML = (emp.addressAr||'').replace(/\n/g,'<br/>');
+
+    if(emp.website){ siteLine.innerHTML = `<a href="${emp.website}" target="_blank" rel="noopener">${emp.website}</a>`; }
+
+    if(emp.logoUrl){ logo.src = emp.logoUrl; }
+    if(emp.legendAr){ legendAr.innerHTML = emp.legendAr; }
+    if(emp.legendEn){ legendEn.innerHTML = emp.legendEn; }
+
+    // Actions
+    actions.innerHTML = '';
+    if(emp.phoneOffice){ actions.insertAdjacentHTML('beforeend', action(`tel:${emp.phoneOffice}`, `${icon(ic.phone)} <span><strong>${emp.phoneOffice}</strong></span>`)); }
+    if(emp.phoneMobile){ actions.insertAdjacentHTML('beforeend', action(`tel:${emp.phoneMobile}`, `${icon(ic.phone)} <span><strong>${emp.phoneMobile}</strong></span>`)); }
+    if(emp.email){ actions.insertAdjacentHTML('beforeend', action(`mailto:${emp.email}`, `${icon(ic.mail)} <span><strong>${emp.email}</strong></span>`)); }
+    if(emp.mapLink){ actions.insertAdjacentHTML('beforeend', action(emp.mapLink, `${icon(ic.map)} <span><strong>فتح الخريطة</strong> <span class="muted">Open Map</span></span>`)); }
+
+    // Optional embed
+    if(emp.mapEmbedUrl){ mapFrame.src = emp.mapEmbedUrl; mapWrap.classList.remove('hidden'); }
+  }
+
+  fetch(EMPLOYEES_URL)
+    .then(r=>r.json())
+    .then(list=>{
+      const emp = list.find(x => String(x.id) === String(id));
+      if(!emp){
+        topbar.textContent = 'الموظف غير موجود / Employee not found';
+        jobTitle.textContent = '';
+        actions.innerHTML = '';
+        return;
+      }
+      hydrate(emp);
+    })
+    .catch(err=>{
+      topbar.textContent = 'Error loading data';
+      console.error(err);
+    });
+})();
+</script>
+</body>
+</html>
